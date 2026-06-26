@@ -127,13 +127,16 @@ Run `python demo_remapping.py` to reproduce these results.
 
 **Basic input/output:**
 
-![Basic output](screenshots/screenshot_1.png)
+![<img width="1022" height="125" alt="Screenshot 2026-06-26 155527" src="https://github.com/user-attachments/assets/fbe7c29d-efd5-4926-9e72-20bf18fe521e" />
+)
 
 **Consistency & remapping proof:**
 
-![Remapping proof](screenshots/screenshot_2.png)
+![<img width="1707" height="672" alt="Screenshot 2026-06-26 154003" src="https://github.com/user-attachments/assets/3633d407-6e12-45e4-b66e-825790b9dd60" />
+)
 
-![Additional output](screenshots/screenshot_3.png)
+![<img width="1918" height="997" alt="Screenshot 2026-06-26 154203" src="https://github.com/user-attachments/assets/de563c00-c16e-4ce0-b2dd-b38e98adbc0a" />
+)
 
 ---
 
