@@ -1,50 +1,80 @@
-# Consistent Hashing for Server Mapping
+# 🔗 Consistent Hashing for Server Mapping
 
-**Task 8 — Load Balancing & Scheduling Algorithms**
-Assigned to: Chigili Shiva Sumedha
+![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Completed-success)
+![Difficulty](https://img.shields.io/badge/Difficulty-Hard-red)
+![Module](https://img.shields.io/badge/Module-Load%20Balancing-orange)
 
-## Objective
+> A Python implementation of a **Consistent Hashing Ring**, used to distribute users/keys across distributed servers — the same core technique behind Redis Cluster, CDNs, and DynamoDB partitioning.
 
-Understand and implement consistent hashing: a technique used to map users
-(or any keys) to servers in a way that stays *stable* even as servers are
-added or removed — used in real systems like Redis Cluster and CDNs.
+---
 
-## The Problem It Solves
+## 📋 Task Overview
 
-A naive approach maps users to servers using `hash(user_id) % number_of_servers`.
-This works, but the moment you add or remove a server, `number_of_servers`
-changes — which reshuffles almost **every** user to a different server.
-In a cache or database, that means a flood of cache misses / data movement.
-
-**Consistent hashing fixes this** by hashing both servers and users onto a
-shared circular space (a "hash ring"). A user is owned by the next server
-found walking clockwise from the user's position. Adding a server only
-affects the small slice of the ring near it — everyone else is untouched.
-
-## How It Works
-
-1. Hash each server (node) onto points on a ring (0 to a very large max value).
-2. To improve load balance, each server is actually placed at **multiple**
-   points on the ring ("virtual nodes" / replicas) instead of just one.
-3. Hash the incoming `user_id` onto the same ring.
-4. Walk clockwise from the user's point. The first server you reach owns
-   that user.
-5. Adding/removing a server only changes ownership for the arc of the ring
-   immediately surrounding it.
-
-See `hash_ring_diagram.png` for a visual of this.
-
-## Files
-
-| File | Purpose |
+| Field | Detail |
 |---|---|
-| `consistent_hash.py` | Core `ConsistentHashRing` class + `assign_user()` function |
-| `demo_remapping.py` | Proves minimal remapping vs. naive `% N` hashing |
-| `draw_ring.py` | Generates `hash_ring_diagram.png` |
-| `hash_ring_diagram.png` | Visual diagram deliverable |
-| `README.md` | This file |
+| 🧑‍💻 Assigned To | Chigili Shiva Sumedha |
+| 📌 Task Title | Implement Consistent Hashing for Server Mapping |
+| 🗂️ Module | Load Balancing & Scheduling Algorithms |
+| ⚙️ Difficulty | Hard |
+| ⏱️ Duration | 4–5 Days |
+| 👤 Reporting To | Nithin Goli |
 
-## Usage
+---
+
+## 🎯 Objective
+
+Understand how **consistent hashing** distributes users across nodes — and why it's the standard solution for scalable distributed caching and load balancing.
+
+## 💡 Why It Matters
+
+Used in real-world distributed systems such as:
+- 🟥 **Redis Cluster** — for sharding keys across nodes
+- 🌐 **CDNs** — to route requests to the nearest/least-loaded server
+- 🗄️ **DynamoDB / Cassandra** — for partitioning data across nodes
+
+---
+
+## ❓ The Problem
+
+A naive approach maps users to servers using:
+
+    node = hash(user_id) % number_of_servers
+
+This breaks down the moment a server is added or removed — `number_of_servers` changes, and **almost every user gets reassigned**. In a caching system, that means a flood of cache misses and unnecessary data movement.
+
+## ✅ The Solution — Consistent Hashing
+
+Instead of `% N`, both **servers** and **users** are hashed onto points on a shared circular ring:
+
+1. 🟢 Hash each server onto the ring (using multiple **virtual nodes** per server for even load distribution)
+2. 🔵 Hash the incoming `user_id` onto the same ring
+3. ➡️ Walk **clockwise** from the user's point — the first server reached owns that user
+4. ➕ Adding/removing a server only affects the small arc of the ring near it — everyone else stays exactly where they were
+
+---
+
+## 🖼️ Hash Ring Diagram
+
+![Hash Ring Diagram](hash_ring_diagram.png)
+
+*Visual of 3 nodes placed on the ring, with `user_id=5001` resolving clockwise to `Node_2`.*
+
+---
+
+## 📂 Project Structure
+
+    consistent_hashing/
+    ├── consistent_hash.py      # Core ConsistentHashRing class + assign_user()
+    ├── demo_remapping.py       # Proves minimal remapping vs naive % N hashing
+    ├── draw_ring.py            # Generates hash_ring_diagram.png
+    ├── hash_ring_diagram.png   # Visual deliverable
+    ├── screenshots/            # Terminal output proof
+    └── README.md
+
+---
+
+## 🚀 Usage
 
 ```python
 from consistent_hash import ConsistentHashRing, assign_user
@@ -57,39 +87,67 @@ print(assign_user(ring, input_json))
 # {"assigned_node": "Node_2"}
 ```
 
-### Adding a node (only minimal remapping happens)
+**Adding a node** (triggers only minimal remapping):
 
 ```python
 ring.add_node("Node_3")
 ```
 
-## Results / Acceptance Criteria Verification
+---
 
-Run `python demo_remapping.py` to reproduce these results:
+## 📊 Results — Acceptance Criteria Verification
 
-- **Consistency**: the same `user_id` always maps to the same node
-  (confirmed — 5 repeated lookups for `user_id=5001` all returned `Node_2`).
-- **Load distribution**: with 100 virtual nodes per server, ~10,000 sample
-  users were spread roughly evenly across 3 nodes (~31-37% each).
-- **Minimal remapping when adding a node**:
-  - Naive `hash % N`: **~75%** of users got remapped.
-  - Consistent hashing: only **~23%** of users got remapped
-    (close to the theoretical ideal of `1/4 = 25%` when going from 3 to 4 nodes).
+Run `python demo_remapping.py` to reproduce these results.
 
-This confirms consistent hashing remaps roughly **3x fewer users** than the
-naive approach when scaling the cluster, satisfying the acceptance criteria.
+### ✔️ Criterion 1: Users map consistently to nodes
 
-## Why It Matters
+    5 repeated lookups for user_id=5001: ['Node_2', 'Node_2', 'Node_2', 'Node_2', 'Node_2']
+    PASS: consistent mapping confirmed
 
-This exact mechanism is used by:
-- **Redis Cluster** — to shard keys across nodes
-- **CDNs** — to route requests to the nearest/least-loaded cache server
-  without massive cache invalidation when servers scale up/down
-- **DynamoDB, Cassandra** — for partitioning data across nodes
+### ✔️ Criterion 2: Adding a node causes minimal remapping
 
-## Key Concepts Learned
+| Method | Users Remapped (out of 10,000) |
+|---|---|
+| ❌ Naive `hash % N` | **74.98%** |
+| ✅ Consistent Hashing | **23.03%** *(theoretical ideal ≈ 25%)* |
 
-- Hashing (SHA-256 used here to map keys to large integers)
-- Consistent hashing & hash rings
-- Virtual nodes / replicas for load balancing
-- Why minimal remapping matters in distributed systems
+> Consistent hashing remaps **~3x fewer users** than the naive approach when scaling the cluster.
+
+### ⚖️ Load Distribution (across 3 nodes, 10,000 users)
+
+| Node | Users | % |
+|---|---|---|
+| Node_0 | 3,687 | 36.9% |
+| Node_1 | 3,163 | 31.6% |
+| Node_2 | 3,150 | 31.5% |
+
+---
+
+## 📸 Screenshots
+
+**Basic input/output:**
+
+![Basic output](screenshots/screenshot_1.png)
+
+**Consistency & remapping proof:**
+
+![Remapping proof](screenshots/screenshot_2.png)
+
+![Additional output](screenshots/screenshot_3.png)
+
+---
+
+## 🧠 Key Concepts Learned
+
+- 🔐 Hashing (SHA-256)
+- 🔗 Consistent Hashing & Hash Rings
+- 🧩 Virtual Nodes (replicas) for load balancing
+- 🌍 Distributed Systems fundamentals
+- 📉 Why minimal remapping matters at scale
+
+---
+
+## 👤 Author
+
+**Chigili Shiva Sumedha**
+Reporting to: Nithin Goli
